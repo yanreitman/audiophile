@@ -24,6 +24,9 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  idempotencyKey String? @map("idempotency_key") @unique
+  requestHash    String? @map("request_hash")
+
   items OrderItem[]
 
   @@map("orders")
