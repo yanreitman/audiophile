@@ -40,8 +40,8 @@ export async function createOrder(data: CheckoutCreateOrderDto) {
     const total = orderItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0)
 
     const shipping = SHIPPING
-    const vat = total * VAT_RATE
-    const grandTotal = total + shipping + vat
+    const vat = total - total / (1 + VAT_RATE)
+    const grandTotal = total + shipping
 
     const order = await prisma.$transaction(async (tx) => {
         const createdOrder = await tx.order.create({
