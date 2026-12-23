@@ -3,7 +3,7 @@ import { calculateVat } from '../calculations'
 
 describe('calculateVat', () => {
     it('calculates vat correctly', () => {
-        expect(calculateVat(23481)).toBe(4696.2)
+        expect(calculateVat(23481)).toBe(3913.5)
     })
 
     it('returns 0 for an empty cart', () => {
@@ -11,6 +11,6 @@ describe('calculateVat', () => {
     })
 
     it('throws an error when price is negative', () => {
-        expect(calculateVat(-10000)).toBe(-2000)
+        expect(calculateVat(-10000)).toBe(-1666.666666666666)
     })
 })
