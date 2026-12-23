@@ -6,7 +6,7 @@ export function calculateTotal(items: CartItem[]): number {
 }
 
 export function calculateVat(total: number): number {
-    return (total * VAT_RATE)
+    return (total - total / (1 + VAT_RATE))
 }
 
 export function calculateGrandTotal(total: number): number {
