@@ -51,6 +51,7 @@ export default function CheckoutAside({ total, vat, grandTotal, isSubmit }: Chec
             form='checkout-form'
             className={cls['checkout-aside__button']}
             loading={isSubmit}
+            disabled={isSubmit}
             >
                 {isSubmit ? <Spinner /> : 'CONTINUE & PAY'}
             </Button>
