@@ -1,11 +1,9 @@
 'use client'
 
-import IButtonRightArrow from '@/shared/assets/icons/IButtonRightArrow'
 import ResponsiveImage from '@/shared/ui/ResponsiveImage'
 import Button from '@/shared/ui/Button'
 import clsx from 'clsx'
 import cls from './CategoryNavigation.module.scss'
-import clsButton from '@/shared/ui/Button/Button.module.scss'
 import { CATEGORY_NAVIGATION } from '@/shared/config/constants'
 import { useScrollToTop } from '@/shared/lib/useScrollToTop'
 
@@ -37,7 +35,7 @@ export default function CategoryNavigation({ variant }: { variant: 'page' | 'men
 
                         <div className={cls['category-navigation__overview']}>
                             <h2 className={cls['category-navigation__overview--title']}>{category.title}</h2>
-                            <span aria-hidden='true' className={clsx(clsButton.tertiary, cls['category-navigation__overview--button'])}>Shop <IButtonRightArrow /></span>
+                            <Button aria-hidden='true' tabIndex={-1} variant='tertiary' className={cls['category-navigation__overview--button']}>Shop</Button>
                         </div>
                     </Button>
                 )
