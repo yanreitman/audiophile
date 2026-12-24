@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import cls from './Checkout.module.scss'
 import clsx from 'clsx'
 import BackToPreviousPage from '@/features/BackNavigation/ui/BackToPreviousPage'
@@ -46,9 +46,31 @@ export default function Checkout() {
         formState: { isSubmitting },
     } = methods
 
+    const isOrderCreating = useRef(false)
+
+    const idempotencyKey = useRef<{
+        fingerprint: string
+        key: string
+    } | null>(null)
+
     const onSubmit = async (data: CheckoutSchema) => {
+        const payload = createOrderPayload(data, items)
+        const fingerprint = JSON.stringify(payload)
+
+        if (
+            !idempotencyKey.current ||
+            idempotencyKey.current.fingerprint !== fingerprint
+        ) {
+            idempotencyKey.current = {
+                fingerprint,
+                key: crypto.randomUUID(),
+            }
+        }
+
         try {
-            await postCreateOrder(createOrderPayload(data, items))
+            await postCreateOrder(payload, idempotencyKey.current.key)
+
+            idempotencyKey.current = null
 
             setIsOrderCompleted(true)
 
@@ -66,6 +88,26 @@ export default function Checkout() {
         }
     }
 
+    const submitWithLock = (submit: () => Promise<void>) => {
+        if (isOrderCreating.current) return
+
+        isOrderCreating.current = true
+
+        void submit().finally(() => {
+            isOrderCreating.current = false
+        })
+    }
+
+    const handleCheckoutSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+
+        submitWithLock(handleSubmit(onSubmit))
+    }
+
+    const handleRetry = () => {
+        submitWithLock(handleSubmit(onSubmit))
+    }
+
     useClearCartOnOrderComplete(isOrderCompleted) // hook
 
     const handleSuccessClose = () => {
@@ -76,7 +118,7 @@ export default function Checkout() {
     return (
         <section className={cls.checkout}>
             <CheckoutSuccess isOpen={isOpen === 'success'} onClose={handleSuccessClose} grandTotal={grandTotal} />
-            <CheckoutError isOpen={isOpen === 'error'} onClose={() => setIsOpen(null)} onRetry={handleSubmit(onSubmit)} status={currentError || undefined} />
+            <CheckoutError isOpen={isOpen === 'error'} onClose={() => setIsOpen(null)} onRetry={handleRetry} status={currentError || undefined} />
 
             <BackToPreviousPage className={cls['checkout__button']} />
 
@@ -87,7 +129,7 @@ export default function Checkout() {
                     <form
                     id='checkout-form'
                     className={cls['checkout-form']}
-                    onSubmit={handleSubmit(onSubmit)}
+                    onSubmit={handleCheckoutSubmit}
                     >
                         <h1 className={cls['checkout-form__title']}>Checkout</h1>
 
