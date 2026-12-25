@@ -14,6 +14,7 @@ const ManropeFont = Manrope({
 export const viewport: Viewport = {
     width: 'device-width',
     initialScale: 1,
+    themeColor: '#D87D4A',
 }
 
 export const metadata: Metadata = {
